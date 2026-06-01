@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sakrash Pro FIX</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            font-family: Arial;
+            background: linear-gradient(to bottom, #4facfe, #00f2fe);
+        }
+
+        canvas {
+            display: block;
+            margin: auto;
+            background: rgba(255,255,255,0.2);
+        }
+
+        h2 {
+            position: absolute;
+            left: 20px;
+            top: 10px;
+            color: white;
+        }
+
+        button {
+            position: absolute;
+            top: 50px;
+            left: 20px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🏆 Score: <span id="score">0</span> | ⭐ Level: <span id="level">1</span></h2>
+<button onclick="restartGame()">🔄 Restart</button>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let bird, pipes, score, level, speed;
+let gameOver = false;
+let pipeInterval;
+let highScore = 0;
+
+function init() {
+    bird = { x: 50, y: 200, gravity: 0.6, velocity: 0 };
+    pipes = [];
+    score = 0;
+    level = 1;
+    speed = 2000;
+    gameOver = false;
+
+    document.getElementById("score").innerText = 0;
+    document.getElementById("level").innerText = 1;
+}
+
+document.addEventListener("keydown", jump);
+
+function jump() {
+    if (!gameOver) {
+        bird.velocity = -8;
+    }
+}
+
+function createPipe() {
+    if (gameOver) return;
+
+    let gap = 120;
+    let top = Math.random() * 200 + 50;
+
+    pipes.push({
+        x: 400,
+        top: top,
+        bottom: top + gap
+    });
+}
+
+function startPipes() {
+    clearInterval(pipeInterval);
+    pipeInterval = setInterval(createPipe, speed);
+}
+
+function updateSpeed() {
+    if (speed > 800) speed -= 200;
+
+    level++;
+    document.getElementById("level").innerText = level;
+
+    startPipes();
+}
+
+function draw() {
+    if (gameOver) return;
+
+    ctx.clearRect(0, 0, 400, 500);
+
+    // bird
+    bird.velocity += bird.gravity;
+    bird.y += bird.velocity;
+
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(bird.x, bird.y, 20, 20);
+
+    // pipes
+    for (let i = 0; i < pipes.length; i++) {
+        pipes[i].x -= 2;
+
+        ctx.fillStyle = "green";
+        ctx.fillRect(pipes[i].x, 0, 40, pipes[i].top);
+        ctx.fillRect(pipes[i].x, pipes[i].bottom, 40, 500);
+
+        // collision
+        if (
+            bird.x < pipes[i].x + 40 &&
+            bird.x + 20 > pipes[i].x &&
+            (bird.y < pipes[i].top || bird.y + 20 > pipes[i].bottom)
+        ) {
+            endGame();
+        }
+
+        // score
+        if (pipes[i].x === 30) {
+            score++;
+            document.getElementById("score").innerText = score;
+
+            if (score % 5 === 0) {
+                updateSpeed();
+            }
+        }
+    }
+
+    // bounds
+    if (bird.y > 480 || bird.y < 0) {
+        endGame();
+    }
+
+    requestAnimationFrame(draw);
+}
+
+function endGame() {
+    gameOver = true;
+
+    clearInterval(pipeInterval); // 🔥 MUHIM FIX
+
+    if (score > highScore) {
+        highScore = score;
+    }
+
+    alert("💥 Game Over! Score: " + score + " | High Score: " + highScore);
+}
+
+function restartGame() {
+    clearInterval(pipeInterval); // 🔥 MUHIM FIX
+
+    init();
+    startPipes();
+}
+
+init();
+startPipes();
+draw();
+</script>
+
+</body>
+</html>
